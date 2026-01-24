@@ -1,5 +1,6 @@
 package com.labflow.api.model.enums;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum TipoAmostra {
@@ -9,6 +10,7 @@ public enum TipoAmostra {
     SECRECAO("Secreção"),
     SWAB("Swab Estéril"),
     RASPADO("Raspado Cutâneo"),
+    SALIVA("Saliva"),
     LIQUIDOS("Líquidos Biológicos");
 
     private final String descricao;
@@ -22,9 +24,14 @@ public enum TipoAmostra {
         return descricao;
     }
 
+    @JsonCreator
     public static TipoAmostra fromDescricao(String texto) {
+        if (texto == null) return null;
+
         for (TipoAmostra tipo : TipoAmostra.values()) {
-            if (tipo.descricao.equalsIgnoreCase(texto)) {
+            // Tenta comparar com a descrição (ex: "Sangue")
+            // OU com o nome técnico (ex: "SANGUE")
+            if (tipo.descricao.equalsIgnoreCase(texto) || tipo.name().equalsIgnoreCase(texto)) {
                 return tipo;
             }
         }

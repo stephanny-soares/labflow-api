@@ -27,26 +27,37 @@ public class Exame {
 
     @NotBlank
     @Column(unique = true, nullable = false)
-    private String mneumonico; // Ex: HEMO, GLI
+    private String mnemonico; // Padronizado conforme o JSON
+
+    private String categoria;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_amostra")
     private TipoAmostra tipoAmostra;
 
-    @Column(name = "instrucao_tecnica", columnDefinition = "TEXT")
-    private String instrucaoTecnica;
+    @Column(name = "material_coleta")
+    private String materialColeta;
 
-    @Column(name = "instrucao_leiga", columnDefinition = "TEXT")
-    private String instrucaoLeiga;
-
-    @Column(name = "glossario_clinico", columnDefinition = "TEXT")
-    private String glossarioClinico;
+    @Column(name = "prioridade_coleta")
+    private Integer prioridadeColeta;
 
     @Column(name = "tempo_jejum_horas")
     private Integer tempoJejumHoras;
 
-    @Column(name = "prioridade_coleta")
-    private Integer prioridadeColeta; // Ordem de Draw (1, 2, 3...)
+    @Column(name = "instrucao_leiga", columnDefinition = "TEXT")
+    private String instrucaoLeiga;
+
+    @Column(name = "instrucao_tecnica", columnDefinition = "TEXT")
+    private String instrucaoTecnica;
+
+    @Column(name = "glossario_clinico", columnDefinition = "TEXT")
+    private String glossarioClinico;
+
+    @Column(name = "interferentes_comuns", columnDefinition = "TEXT")
+    private String interferentesComuns;
+
+    @Builder.Default
+    private boolean ativo = true;
 
     @CreationTimestamp
     @Column(name = "data_criacao", updatable = false)
