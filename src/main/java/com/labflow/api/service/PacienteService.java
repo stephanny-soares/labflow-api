@@ -8,6 +8,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import com.labflow.api.dto.PacienteDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -15,7 +16,14 @@ public class PacienteService {
     private final PacienteRepository pacienteRepository;
 
     @Transactional
-    public Paciente salvar(Paciente paciente) {
+    public Paciente salvar(PacienteDTO dto) {
+        Paciente paciente = Paciente.builder()
+                .nome(dto.getNome())
+                .cpfOuId(dto.getCpfOuId())
+                .dataNascimento(dto.getDataNascimento())
+                .sexo(dto.getSexo())
+                .build();
+
         return pacienteRepository.save(paciente);
     }
 

@@ -35,7 +35,7 @@ public class ExameController {
     }
 
     @GetMapping
-    @Operation(summary = "Lista todos os exames ativos")
+    @Operation(summary = "Lista todos os exames ativos", description = "Retorna o catálogo completo de exames disponíveis no laboratório")
     public ResponseEntity<List<Exame>> listar() {
         return ResponseEntity.ok(exameService.listar());
     }

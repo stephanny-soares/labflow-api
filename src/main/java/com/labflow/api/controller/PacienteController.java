@@ -1,5 +1,6 @@
 package com.labflow.api.controller;
 
+import com.labflow.api.dto.PacienteDTO;
 import com.labflow.api.model.Paciente;
 import com.labflow.api.service.PacienteService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,9 +22,9 @@ public class PacienteController {
     private final PacienteService pacienteService;
 
     @PostMapping
-    @Operation(summary = "Cria um novo paciente")
-    public ResponseEntity<Paciente> criar(@Valid @RequestBody Paciente paciente) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(pacienteService.salvar(paciente));
+    @Operation(summary = "Cria um novo paciente", description = "Cria um registro de paciente no banco de dados para permitir aberturas de atendimentos")
+    public ResponseEntity<Paciente> criar(@Valid @RequestBody PacienteDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(pacienteService.salvar(dto));
     }
 
     @GetMapping

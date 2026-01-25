@@ -35,4 +35,6 @@ public class Atendimento {
 
     @OneToMany(mappedBy = "atendimento", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ItemAtendimento> itens;
+
+    private boolean orientacaoDomiciliarEntregue = false;
 }
