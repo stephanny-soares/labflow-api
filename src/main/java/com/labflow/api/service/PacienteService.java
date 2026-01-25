@@ -16,7 +16,6 @@ public class PacienteService {
 
     @Transactional
     public Paciente salvar(Paciente paciente) {
-        // Exemplo de regra: verificar se já existe o CPF
         return pacienteRepository.save(paciente);
     }
 
@@ -32,7 +31,6 @@ public class PacienteService {
     @Transactional
     public Paciente atualizar(Long id, Paciente dadosNovos) {
         Paciente pacienteExistente = buscarPorId(id);
-        // Copia os dados, mas ignora o ID para não sobrescrever a chave primária
         BeanUtils.copyProperties(dadosNovos, pacienteExistente, "id");
         return pacienteRepository.save(pacienteExistente);
     }

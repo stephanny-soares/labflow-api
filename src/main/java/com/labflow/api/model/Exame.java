@@ -27,7 +27,7 @@ public class Exame {
 
     @NotBlank
     @Column(unique = true, nullable = false)
-    private String mnemonico; // Padronizado conforme o JSON
+    private String mnemonico;
 
     private String categoria;
 

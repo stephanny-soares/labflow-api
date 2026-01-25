@@ -22,9 +22,9 @@ public class MaterialColeta {
     @NotBlank(message = "O nome do material é obrigatório")
     private String nome;
 
-    private String corTampa; // Ex: Roxo, Azul, Amarelo
+    private String corTampa;
 
-    private Double volumeRecomendado; // em ml
+    private Double volumeRecomendado;
 
     @CreationTimestamp
     @Column(name = "data_criacao", updatable = false)
