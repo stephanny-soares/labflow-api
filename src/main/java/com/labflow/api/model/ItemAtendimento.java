@@ -36,4 +36,7 @@ public class ItemAtendimento {
 
     @Column(columnDefinition = "TEXT")
     private String observacaoTecnica;
+
+    private String resultado;
+    private LocalDateTime dataHoraResultado;
 }

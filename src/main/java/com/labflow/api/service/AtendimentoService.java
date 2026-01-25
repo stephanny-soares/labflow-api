@@ -47,19 +47,18 @@ public class AtendimentoService {
     }
 
     @Transactional(readOnly = true)
-    public List<Atendimento> listarTodos() {
-        return atendimentoRepository.findAll();
-    }
-
-    @Transactional(readOnly = true)
     public MapaColetaDTO gerarMapaColeta(Long atendimentoId) {
         Atendimento atendimento = atendimentoRepository.findById(atendimentoId)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Atendimento não encontrado"));
 
-        // Agrupa os nomes dos exames pelo material de coleta
         Map<String, List<String>> agrupadoPorTubo = atendimento.getItens().stream()
                 .collect(Collectors.groupingBy(
-                        item -> item.getExame().getMaterialColeta(), // Agrupa por "Tubo Gel", "Salivette", etc.
+                        item -> {
+                            if (item.getExame().getMaterial() != null) {
+                                return item.getExame().getMaterial().getNome();
+                            }
+                            return "Material não definido";
+                        },
                         Collectors.mapping(item -> item.getExame().getNome(), Collectors.toList())
                 ));
 
@@ -68,5 +67,10 @@ public class AtendimentoService {
                 atendimento.getPaciente().getNome(),
                 agrupadoPorTubo
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<Atendimento> listarTodos() {
+        return atendimentoRepository.findAll();
     }
 }
