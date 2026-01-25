@@ -33,6 +33,6 @@ public class Atendimento {
     @Column(name = "data_atendimento", updatable = false)
     private LocalDateTime dataAtendimento;
 
-    @OneToMany(mappedBy = "atendimento", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "atendimento", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ItemAtendimento> itens;
 }
