@@ -2,6 +2,7 @@ package com.labflow.api.service;
 
 import com.labflow.api.dto.AtendimentoDTO;
 import com.labflow.api.dto.MapaColetaDTO;
+import com.labflow.api.dto.RegistroColetaDTO;
 import com.labflow.api.model.Atendimento;
 import com.labflow.api.model.Exame;
 import com.labflow.api.model.ItemAtendimento;
@@ -14,7 +15,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -35,6 +38,7 @@ public class AtendimentoService {
         Atendimento atendimento = new Atendimento();
         atendimento.setPaciente(paciente);
         atendimento.setStatusAtendimento(StatusAtendimento.AGENDADO);
+        atendimento.setDataHora(LocalDateTime.now());
 
         List<ItemAtendimento> itens = new ArrayList<>();
 
@@ -73,8 +77,7 @@ public class AtendimentoService {
 
     @Transactional(readOnly = true)
     public MapaColetaDTO gerarMapaColeta(Long atendimentoId) {
-        Atendimento atendimento = atendimentoRepository.findById(atendimentoId)
-                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Atendimento não encontrado"));
+        Atendimento atendimento = buscarPorId(atendimentoId);
 
         Map<String, List<String>> agrupadoPorTubo = atendimento.getItens().stream()
                 .collect(Collectors.groupingBy(
@@ -96,5 +99,33 @@ public class AtendimentoService {
     public Atendimento buscarPorId(Long id) {
         return atendimentoRepository.findById(id)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Atendimento #" + id + " não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ItemAtendimento> listarItensParaColeta(Long atendimentoId) {
+        Atendimento atendimento = buscarPorId(atendimentoId);
+        return atendimento.getItens().stream()
+                .filter(item -> item.getStatusItem() == StatusItem.PENDENTE)
+                .sorted(Comparator.comparing(item -> item.getExame().getPrioridadeColeta()))
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void registrarColeta(Long atendimentoId, RegistroColetaDTO dto) {
+        Atendimento atendimento = buscarPorId(atendimentoId);
+
+        atendimento.getItens().stream()
+                .filter(item -> dto.itensIds().contains(item.getId()))
+                .forEach(item -> {
+                    item.setStatusItem(StatusItem.COLETADO);
+                    item.setDataHoraColeta(LocalDateTime.now());
+
+                    if (dto.ocorrencia() != null && !dto.ocorrencia().isBlank()) {
+                        String antigaObs = item.getObservacaoTecnica() != null ? item.getObservacaoTecnica() : "";
+                        item.setObservacaoTecnica(antigaObs + " | OCORRÊNCIA NA COLETA: " + dto.ocorrencia());
+                    }
+                });
+
+        atendimentoRepository.save(atendimento);
     }
 }

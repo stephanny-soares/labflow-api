@@ -2,7 +2,9 @@ package com.labflow.api.controller;
 
 import com.labflow.api.dto.AtendimentoDTO;
 import com.labflow.api.dto.MapaColetaDTO;
+import com.labflow.api.dto.RegistroColetaDTO;
 import com.labflow.api.model.Atendimento;
+import com.labflow.api.model.ItemAtendimento;
 import com.labflow.api.service.AtendimentoService;
 import com.labflow.api.service.RelatorioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,6 +39,12 @@ public class AtendimentoController {
         return ResponseEntity.ok(service.listarTodos());
     }
 
+    @GetMapping("/{id}")
+    @Operation(summary = "Busca um atendimento detalhado pelo ID")
+    public Atendimento buscarPorId(@PathVariable Long id) {
+        return service.buscarPorId(id);
+    }
+
     @GetMapping("/{id}/mapa-coleta")
     @Operation(summary = "Gera o mapa de trabalho para o técnico de coleta")
     public ResponseEntity<MapaColetaDTO> obterMapa(@PathVariable Long id) {
@@ -53,5 +61,17 @@ public class AtendimentoController {
                 .header("Content-Type", "application/pdf")
                 .header("Content-Disposition", "inline; filename=protocolo_atendimento_" + id + ".pdf")
                 .body(pdf);
+    }
+    @GetMapping("/{id}/itens-coleta")
+    @Operation(summary = "Lista itens do atendimento ordenados por prioridade para a coleta")
+    public List<ItemAtendimento> listarItensColeta(@PathVariable Long id) {
+        return service.listarItensParaColeta(id);
+    }
+
+    @PostMapping("/{id}/coletar")
+    @Operation(summary = "Registra a coleta de um ou mais exames e possíveis ocorrências")
+    public ResponseEntity<Void> registrarColeta(@PathVariable Long id, @RequestBody RegistroColetaDTO dto) {
+        service.registrarColeta(id, dto);
+        return ResponseEntity.ok().build();
     }
 }
