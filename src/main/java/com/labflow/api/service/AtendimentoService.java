@@ -91,4 +91,10 @@ public class AtendimentoService {
     public List<Atendimento> listarTodos() {
         return atendimentoRepository.findAll();
     }
+
+    @Transactional(readOnly = true)
+    public Atendimento buscarPorId(Long id) {
+        return atendimentoRepository.findById(id)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Atendimento #" + id + " não encontrado"));
+    }
 }

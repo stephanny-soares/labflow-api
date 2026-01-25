@@ -4,11 +4,13 @@ import com.labflow.api.dto.AtendimentoDTO;
 import com.labflow.api.dto.MapaColetaDTO;
 import com.labflow.api.model.Atendimento;
 import com.labflow.api.service.AtendimentoService;
+import com.labflow.api.service.RelatorioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +23,7 @@ import java.util.List;
 public class AtendimentoController {
 
     private final AtendimentoService service;
+    private final RelatorioService relatorioService;
 
     @PostMapping
     @Operation(summary = "Inicia um novo atendimento para o paciente")
@@ -38,5 +41,17 @@ public class AtendimentoController {
     @Operation(summary = "Gera o mapa de trabalho para o técnico de coleta")
     public ResponseEntity<MapaColetaDTO> obterMapa(@PathVariable Long id) {
         return ResponseEntity.ok(service.gerarMapaColeta(id));
+    }
+
+    @GetMapping(value = "/{id}/protocolo", produces = MediaType.APPLICATION_PDF_VALUE)
+    @Operation(summary = "Gera o comprovante de atendimento em PDF")
+    public ResponseEntity<byte[]> baixarProtocolo(@PathVariable Long id) {
+        Atendimento atendimento = service.buscarPorId(id);
+        byte[] pdf = relatorioService.gerarProtocoloAtendimento(atendimento);
+
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", "inline; filename=protocolo_atendimento_" + id + ".pdf")
+                .body(pdf);
     }
 }
