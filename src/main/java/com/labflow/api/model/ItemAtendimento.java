@@ -1,5 +1,6 @@
 package com.labflow.api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.labflow.api.model.enums.StatusItem;
 import jakarta.persistence.*;
 import lombok.*;
@@ -7,7 +8,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "itens_atendimento")
-@Data
+@Getter @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,7 +18,8 @@ public class ItemAtendimento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "atendimento_id", nullable = false)
     private Atendimento atendimento;
 
@@ -27,10 +29,14 @@ public class ItemAtendimento {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status_item", nullable = false)
-    private StatusItem statusItem;
+    @Builder.Default
+    private StatusItem statusItem = StatusItem.PENDENTE;
 
     private LocalDateTime dataHoraColeta;
 
     @Column(columnDefinition = "TEXT")
     private String observacaoTecnica;
+
+    private String resultado;
+    private LocalDateTime dataHoraResultado;
 }

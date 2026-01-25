@@ -27,7 +27,7 @@ public class Exame {
 
     @NotBlank
     @Column(unique = true, nullable = false)
-    private String mnemonico; // Padronizado conforme o JSON
+    private String mnemonico;
 
     private String categoria;
 
@@ -35,8 +35,9 @@ public class Exame {
     @Column(name = "tipo_amostra")
     private TipoAmostra tipoAmostra;
 
-    @Column(name = "material_coleta")
-    private String materialColeta;
+    @ManyToOne
+    @JoinColumn(name = "material_coleta_id")
+    private MaterialColeta material;
 
     @Column(name = "prioridade_coleta")
     private Integer prioridadeColeta;

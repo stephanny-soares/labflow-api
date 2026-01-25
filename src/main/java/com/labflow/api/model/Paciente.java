@@ -1,5 +1,6 @@
 package com.labflow.api.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "pacientes")
-@Data
+@Getter @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,6 +23,7 @@ public class Paciente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
     @NotBlank(message = "O nome é obrigatório")
@@ -38,15 +40,17 @@ public class Paciente {
     @Column(name = "cpf_ou_id", unique = true, nullable = false)
     private String cpfOuId;
 
-    @NotBlank
+    @NotBlank(message = "O sexo é obrigatório")
     @Column(length = 20)
     private String sexo;
 
     @CreationTimestamp
     @Column(name = "data_criacao", updatable = false)
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime dataCriacao;
 
     @UpdateTimestamp
     @Column(name = "data_atualizacao")
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime dataAtualizacao;
 }

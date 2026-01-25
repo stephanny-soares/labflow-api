@@ -31,8 +31,10 @@ public class Atendimento {
 
     @CreationTimestamp
     @Column(name = "data_atendimento", updatable = false)
-    private LocalDateTime dataAtendimento;
+    private LocalDateTime dataHora;
 
-    @OneToMany(mappedBy = "atendimento", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "atendimento", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ItemAtendimento> itens;
+
+    private boolean orientacaoDomiciliarEntregue = false;
 }

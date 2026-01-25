@@ -17,9 +17,7 @@ public class JsonReader {
     private final ObjectMapper objectMapper;
     private final ResourceLoader resourceLoader;
 
-    /**
-     * Lê uma lista de objetos a partir de um arquivo JSON localizado em src/main/resources
-     */
+
     public <T> List<T> readList(String path, TypeReference<List<T>> typeReference) {
         try {
             Resource resource = resourceLoader.getResource("classpath:" + path);
@@ -27,7 +25,6 @@ public class JsonReader {
                 return objectMapper.readValue(is, typeReference);
             }
         } catch (Exception e) {
-            // Lança uma exceção clara caso o arquivo não exista ou o JSON esteja mal formatado
             throw new RuntimeException("Erro crítico ao carregar dados do arquivo JSON: " + path, e);
         }
     }
